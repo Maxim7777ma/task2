@@ -1,0 +1,107 @@
+{% load static i18n %}
+<script src="{% url 'javascript-catalog' %}"></script>
+<!doctype html>
+<html lang="{{ request.LANGUAGE_CODE|default:'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ company.name|default:'Brand' }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+  <style>
+    :root{
+      --accent-blue: {{ config.accent_blue|default:'#1d4ed8' }};
+      --accent-brown: {{ config.accent_brown|default:'#8B5E3C' }};
+      --ink:#fff; --bg:#0b0b0f; --muted:#cbd5e1; --border:rgba(255,255,255,.14);
+    }
+  </style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+</head>
+<body class="theme-dark">
+    <div style="display:none">{% csrf_token %}</div>
+
+  <header class="header">
+    <div class="container header-row">
+<a class="brand" href="/">
+  {% if company.logo %}
+    <img
+      class="brand-logo"
+      src="{{ company.logo.url }}"
+      alt="{{ company.name }}"
+      loading="lazy"
+      decoding="async">
+  {% endif %}
+</a>
+
+
+      <div class="header-right">
+        {# ==== Языковое меню с флажками ==== #}
+        {% url 'set_language' as setlang_url %}
+        <div class="lang-dropdown" data-setlang-url="{{ setlang_url|default:'/i18n/setlang/' }}">
+          <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false">
+            <span class="flag">
+              {# текущий флаг #}
+              {% if request.LANGUAGE_CODE == 'uk' %}🇺🇦{% elif request.LANGUAGE_CODE == 'fr' %}🇫🇷
+              {% elif request.LANGUAGE_CODE == 'ro' %}🇷🇴
+              {% elif request.LANGUAGE_CODE == 'de' %}🇩🇪{% elif request.LANGUAGE_CODE == 'da' %}🇩🇰
+              {% elif request.LANGUAGE_CODE == 'ga' %}🇮🇪{% elif request.LANGUAGE_CODE == 'nl' %}🇳🇱
+              {% else %}🇬🇧{% endif %}
+            </span>
+            <span class="lang-code">{{ request.LANGUAGE_CODE|upper }}</span>
+            <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M5 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </button>
+          <div class="lang-menu" id="langMenu" role="menu" aria-labelledby="langBtn">
+            <button class="lang-item" data-lang="en" role="menuitem">🇬🇧 EN — English</button>
+            <button class="lang-item" data-lang="uk" role="menuitem">🇺🇦 UK — Українська</button>
+            <button class="lang-item" data-lang="ro" role="menuitem">🇷🇴 RO — Română</button>
+            <button class="lang-item" data-lang="fr" role="menuitem">🇫🇷 FR — Français</button>
+            <button class="lang-item" data-lang="de" role="menuitem">🇩🇪 DE — Deutsch</button>
+            <button class="lang-item" data-lang="da" role="menuitem">🇩🇰 DA — Dansk</button>
+            <button class="lang-item" data-lang="ga" role="menuitem">🇮🇪 GA — Gaeilge</button>
+            <button class="lang-item" data-lang="nl" role="menuitem">🇳🇱 NL — Nederlands</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {% block content %}{% endblock %}
+
+<footer class="footer">
+  <div class="container footer-row">
+    <div class="foot-left">
+      <div class="brand-name">{{ company.name }}</div>
+      {% if company.address1 %}<div class="muted">{{ company.address1 }}</div>{% endif %}
+      {% if company.address2 %}<div class="muted">{{ company.address2 }}</div>{% endif %}
+    </div>
+    <nav class="foot-links">
+      {% for l in footer_links %}
+        <a class="link" href="{{ l.url }}" target="_blank" rel="noopener">{{ l.label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+</footer>
+
+
+<div class="fab-wrap" aria-live="polite">
+  <a class="fab"
+     href="https://wa.me/40763898269"
+     target="_blank" rel="noopener"
+     aria-label="{% trans 'Open WhatsApp chat' %}">
+    <!-- Белая иконка «чат» (SVG) -->
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path fill="#fff" d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-3 9H7a1 1 0 1 1 0-2h10a1 1 0 1 1 0 2zm0-4H7a1 1 0 1 1 0-2h10a1 1 0 1 1 0 2zm-4 8H7a1 1 0 1 1 0-2h6a1 1 0 1 1 0 2z"/>
+    </svg>
+  </a>
+  <span class="fab-label">{% trans "Chat" %}</span>
+</div>
+
+  <script src="{% static 'js/app.js' %}"></script>
+  <script src="{% static 'js/contact.js' %}"></script>
+  <script src="{% static 'js/phone-country.js' %}"></script>
+  <script src="{% static 'js/about.js' %}"></script>
+  <script src="{% static 'js/lang.js' %}"></script> 
+</body>
+</html>

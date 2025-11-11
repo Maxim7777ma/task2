@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ company.name }}{% endblock %}
+
+{% block content %}
+
+<a id="top"></a>
+  <section class="hero">
+    <div class="container hero-inner">
+      <h1 class="hero-title">{{ config.hero_title }}</h1>
+      <p class="hero-subtitle">{{ config.hero_subtitle }}</p>
+      {% if config.hero_cta_text and config.hero_cta_url %}
+      <a href="{{ config.hero_cta_url }}" class="btn btn-outline">
+        {{ config.hero_cta_text }}
+      </a>
+      {% endif %}
+    </div>
+  </section>
+
+
+<section class="section" id="about">
+  <div class="container">
+    <h2 class="section-title">{{ about.title }}</h2>
+    {% if about.blurb %}<p class="section-blurb">{{ about.blurb }}</p>{% endif %}
+{% if about.specialization or about.geography or about.benefits_title or about.specialization_detail or about.geography_detail %}
+  <div class="about-meta">
+    {% if about.specialization %}
+      <div class="about-meta__item">
+        <div class="about-meta__label">{% trans "Specialization" %}</div>
+        <div class="about-meta__value">{{ about.specialization }}</div>
+        {% if about.specialization_detail %}
+          <div class="about-meta__detail">{{ about.specialization_detail|linebreaksbr }}</div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if about.geography %}
+      <div class="about-meta__item">
+        <div class="about-meta__label">{% trans "Geography" %}</div>
+        <div class="about-meta__value">{{ about.geography }}</div>
+        {% if about.geography_detail %}
+          <div class="about-meta__detail">{{ about.geography_detail|linebreaksbr }}</div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if about.benefits_title %}
+      <div class="about-meta__item">
+        <div class="about-meta__label">{% trans "Benefits" %}</div>
+        <div class="about-meta__value">{{ about.benefits_title }}</div>
+      </div>
+    {% endif %}
+  </div>
+{% endif %}
+
+    <div class="about-grid">
+      {# Заголовок для бенефитов #}
+      {% if about.benefits_title %}
+      <div class="about-item"><strong>{{ about.benefits_title }}</strong></div>
+      {% endif %}
+
+      {# Каждый бенефит — кликабельный; если есть details — раскрываем #}
+      {% for b in about.benefits.all %}
+        <div class="about-benefit tap-card"
+             role="button"
+             tabindex="0"
+             aria-expanded="false"
+             {% if b.details %}data-toggle="about-detail" data-target="#benefit-{{ b.pk }}-detail"{% endif %}>
+          <div class="tap-head">
+            • {{ b.text }}
+            {% if b.details %}<span class="tap-icon" aria-hidden="true"></span>{% endif %}
+          </div>
+          {% if b.details %}
+          <div class="about-detail" id="benefit-{{ b.pk }}-detail" hidden>
+            {{ b.details|linebreaksbr }}
+          </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+    </div>
+  </div>
+</section>
+
+
+  <section class="services">
+    <div class="container">
+      <div class="grid">
+        {% for s in services %}
+          <article class="card">
+            {% if s.icon %}
+              <img class="card-icon" src="{{ s.icon.url }}" alt="{{ s.title }}">
+            {% endif %}
+            <h3 class="card-title">{{ s.title }}</h3>
+            {% if s.short %}<p class="card-short">{{ s.short }}</p>{% endif %}
+            {% if s.body %}<div class="card-body">{{ s.body|linebreaksbr }}</div>{% endif %}
+            {% if s.features.all %}
+              <ul class="card-list">
+                {% for f in s.features.all %}
+                  <li class="card-list-item">{{ f.text }}</li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            {% if s.cta_text and s.cta_url %}
+              <a class="btn btn-thin" href="{{ s.cta_url }}">{{ s.cta_text }}</a>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+
+<!-- TEAM-ON-DEMAND -->
+<section class="section" id="team">
+  <div class="container">
+    <h2 class="section-title">{{ team.title }}</h2>
+    <p class="section-blurb">{{ team.blurb }}</p>
+    {% if team.cta_text and team.cta_url %}
+      <a href="{{ team.cta_url }}" class="btn btn-outline">{{ team.cta_text }}</a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- HOW WE WORK -->
+<section class="section" id="how">
+  <div class="container">
+    <h2 class="section-title">{% trans "How We Work" %}</h2>
+    <ol class="steps">
+      {% for st in steps %}
+        <li class="step">
+          <div class="step-num">{{ forloop.counter }}</div>
+          <div class="step-text">
+            <div class="step-title">{{ st.title }}</div>
+            {% if st.text %}<div class="step-desc">{{ st.text }}</div>{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>
+
+
+
+
+<section class="section" id="contact">
+  <div class="container">
+    <h2 class="section-title">{{ contact_cfg.title }}</h2>
+    {% if contact_cfg.subtitle %}<p class="section-blurb">{{ contact_cfg.subtitle }}</p>{% endif %}
+
+    <div class="contact-grid">
+      <div class="contact-form" id="contactForm">
+        <label>
+          <span>{{ contact_cfg.name_label }}</span>
+          <input id="cf-name" type="text" placeholder="{% trans 'Your name' %}" autocomplete="name">
+          <small class="err" id="err-name"></small>
+        </label>
+        <label>
+          <span>{{ contact_cfg.email_label }}</span>
+          <input id="cf-email" type="email" placeholder="{% trans 'your@company.com' %}" autocomplete="email">
+          <small class="err" id="err-email"></small>
+        </label>
+
+    <!-- NEW: Country picker -->
+    <label>
+      <span>{% trans "Country" %}</span>
+      <div class="country-picker" id="countryPicker">
+        <button type="button" class="cp-toggle" id="cpToggle">
+          <span id="cpFlag">🇺🇸</span>
+          <span id="cpName">United States</span>
+          <span id="cpDial">+1</span>
+          <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M5 7l5 6 5-6z"/></svg>
+        </button>
+        <div class="cp-panel" id="cpPanel" hidden>
+          <input id="cpSearch" type="text" placeholder="{% trans 'Search country or code…' %}" autocomplete="off">
+          <ul id="cpList" class="cp-list"></ul>
+        </div>
+      </div>
+      <!-- hidden fields to submit -->
+      <input type="hidden" id="cf-country-name">
+      <input type="hidden" id="cf-country-iso2">
+      <input type="hidden" id="cf-dial-code">
+    </label>
+
+    <!-- NEW: Phone with non-removable dial code -->
+    <label>
+      <span>{% trans "Phone" %}</span>
+      <div class="phone-wrap">
+        <span class="phone-code" id="phoneCode" data-code="+1">+1</span>
+        <input id="cf-phone" type="tel" inputmode="numeric" autocomplete="tel"
+               placeholder="{% trans 'Phone number' %}">
+      </div>
+      <small class="err" id="err-phone"></small>
+    </label>
+    <small class="err" id="err-phone"></small>
+
+
+        <label>
+          <span>{{ contact_cfg.company_label }}</span>
+          <input id="cf-company" type="text" placeholder="{% trans 'Company' %}" autocomplete="organization">
+        </label>
+        <label class="full">
+          <span>{{ contact_cfg.message_label }}</span>
+          <textarea id="cf-message" rows="4" placeholder="{% trans 'Tell us briefly about your task' %}"></textarea>
+        </label>
+
+        <!-- honeypot -->
+        <input id="cf-website" type="text" style="display:none" tabindex="-1" autocomplete="off">
+
+        <button id="cf-submit" class="btn btn-outline" type="button">{{ contact_cfg.send_label }}</button>
+        <span id="cf-status" class="muted" role="status" aria-live="polite" style="margin-left:12px"></span>
+
+
+      </div>
+
+      <div class="contact-info">
+        {% if company.email_primary %}<div><strong>{% trans "Email" %}:</strong> <a class="link" href="mailto:{{ company.email_primary }}">{{ company.email_primary }}</a></div>{% endif %}
+        {% if company.phone_primary %}<div><strong>{% trans "Phone" %}:</strong> <a class="link" href="tel:{{ company.phone_primary }}">{{ company.phone_primary }}</a></div>{% endif %}
+        {% if company.address1 %}<div><strong>{% trans "Address" %}:</strong> {{ company.address1 }}</div>{% endif %}
+        {% if company.address2 %}<div>{{ company.address2 }}</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="map-section">
+  <div
+    id="leaflet-map"
+    class="map-canvas"
+    data-address="{{ MAP_ADDRESS }}"
+    data-go-label="{% trans 'Go' %}">
+  </div>
+</section>
+
+<a id="contact-success"></a>
+
+
+<!-- SOCIALS -->
+<section class="section socials" id="socials">
+  <div class="container">
+    <h2 class="section-title">{% trans "Follow us" %}</h2>
+    <p class="section-blurb">{% trans "We’re active here — join us" %}</p>
+
+    <nav class="socials-list" aria-label="{% trans 'Social links' %}">
+      <!-- LinkedIn (первым) -->
+      <a class="socials-item" href="#" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+          <path fill="#fff" d="M4.98 3.5A2.5 2.5 0 1 0 5 8.5a2.5 2.5 0 0 0-.02-5zM3 9h4v12H3zM9 9h3.8v1.8h.05c.53-.95 1.83-1.95 3.77-1.95 4.03 0 4.78 2.65 4.78 6.1V21h-4v-5.3c0-1.26-.02-2.88-1.76-2.88-1.77 0-2.04 1.38-2.04 2.79V21H9z"/>
+        </svg>
+        <span class="socials-label">LinkedIn</span>
+      </a>
+
+      <!-- X/Twitter -->
+      <a class="socials-item" href="#" target="_blank" rel="noopener" aria-label="X (Twitter)">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+          <path fill="#fff" d="M18.2 3H21l-6.4 7.3L22 21h-5.9l-4.6-5.9-5.2 5.9H3.4l6.9-7.7L2 3h6.1l4.1 5.4L18.2 3zM16.9 19h1.6L8.2 5H6.6l10.3 14z"/>
+        </svg>
+        <span class="socials-label">X</span>
+      </a>
+
+      <!-- Reddit -->
+      <a class="socials-item" href="#" target="_blank" rel="noopener" aria-label="Reddit">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+          <path fill="#fff" d="M22 12.25a2.25 2.25 0 0 0-3.58-1.77c-1.04-.73-2.38-1.18-3.88-1.26l.72-3.39 2.31.49a1.4 1.4 0 1 0 .15-0.97l-2.85-.6a.7.7 0 0 0-.83.53l-.88 4.05c-1.52.08-2.88.53-3.93 1.27a2.24 2.24 0 0 0-3.6 1.65 2.2 2.2 0 0 0 1.24 2.03 3.4 3.4 0 0 0-.06.57c0 2.56 3.12 4.63 7 4.63s7-2.07 7-4.63c0-.19-.02-.38-.06-.57a2.2 2.2 0 0 0 1.25-2.03zM8.9 13.8a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2zm6.2 2.7c-.86.65-2.3.7-3.1.7-.8 0-2.24-.05-3.1-.7a.5.5 0 0 1 .6-.8c.6.44 1.72.6 2.5.6s1.9-.16 2.5-.6a.5.5 0 0 1 .6.8zM15.1 12.7a1.1 1.1 0 1 1 2.2 0 1.1 1.1 0 0 1-2.2 0z"/>
+        </svg>
+        <span class="socials-label">Reddit</span>
+      </a>
+
+      <!-- Facebook -->
+      <a class="socials-item" href="#" target="_blank" rel="noopener" aria-label="Facebook">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+          <path fill="#fff" d="M22 12a10 10 0 1 0-11.6 9.9v-7h-2.3V12h2.3V9.8c0-2.3 1.35-3.6 3.42-3.6.99 0 2.02.18 2.02.18v2.22h-1.14c-1.12 0-1.47.7-1.47 1.42V12h2.5l-.4 2.9h-2.1v7A10 10 0 0 0 22 12z"/>
+        </svg>
+        <span class="socials-label">Facebook</span>
+      </a>
+
+      <!-- Instagram -->
+      <a class="socials-item" href="#" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+          <path fill="#fff" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6zM18.5 5.8a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6z"/>
+        </svg>
+        <span class="socials-label">Instagram</span>
+      </a>
+    </nav>
+  </div>
+</section>
+
+
+{% endblock %}
